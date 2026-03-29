@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>绩效大逃杀</title>
+    <title>甩锅大作战</title>
     <style>
         * {
             margin: 0;
@@ -13,9 +13,17 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
             min-height: 100vh;
             color: #fff;
+            animation: gradientShift 10s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
         .container {
@@ -30,9 +38,21 @@
         }
 
         .header h1 {
-            font-size: 2.5rem;
+            font-size: 3rem;
             color: #e94560;
             text-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { 
+                text-shadow: 0 0 20px rgba(233, 69, 96, 0.5),
+                             0 0 30px rgba(233, 69, 96, 0.3);
+            }
+            to { 
+                text-shadow: 0 0 30px rgba(233, 69, 96, 0.8),
+                             0 0 50px rgba(233, 69, 96, 0.5);
+            }
         }
 
         .game-screen {
@@ -41,6 +61,12 @@
 
         .game-screen.active {
             display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         /* 开始界面 */
@@ -73,6 +99,12 @@
             background: #1a1a2e;
             color: #fff;
             cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .player-count select:hover {
+            border-color: #e94560;
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.3);
         }
 
         .btn {
@@ -89,22 +121,28 @@
             background: linear-gradient(135deg, #e94560 0%, #c73e54 100%);
             color: #fff;
             box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(233, 69, 96, 0.6);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.7);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px) scale(0.98);
         }
 
         .btn-secondary {
             background: linear-gradient(135deg, #0f4c75 0%, #0a3d5f 100%);
             color: #fff;
             box-shadow: 0 4px 15px rgba(15, 76, 117, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .btn-secondary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(15, 76, 117, 0.6);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(15, 76, 117, 0.7);
         }
 
         /* 游戏界面 */
@@ -116,6 +154,7 @@
             padding: 15px;
             background: rgba(255, 255, 255, 0.05);
             border-radius: 12px;
+            backdrop-filter: blur(10px);
         }
 
         .round-info {
@@ -160,14 +199,20 @@
         }
 
         .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(233, 69, 96, 0.4);
         }
 
         .card.selected {
-            transform: translateY(-10px);
-            box-shadow: 0 10px 25px rgba(233, 69, 96, 0.6);
+            transform: translateY(-15px) scale(1.1);
+            box-shadow: 0 15px 35px rgba(233, 69, 96, 0.7);
             border: 3px solid #e94560;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 15px 35px rgba(233, 69, 96, 0.7); }
+            50% { box-shadow: 0 15px 45px rgba(233, 69, 96, 0.9); }
         }
 
         .card .rank {
@@ -191,11 +236,18 @@
             padding: 20px;
             border: 2px solid transparent;
             transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
         }
 
         .player-panel.current {
             border-color: #e94560;
             box-shadow: 0 0 20px rgba(233, 69, 96, 0.3);
+            animation: panelGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes panelGlow {
+            from { box-shadow: 0 0 20px rgba(233, 69, 96, 0.3); }
+            to { box-shadow: 0 0 30px rgba(233, 69, 96, 0.5); }
         }
 
         .player-panel.out {
@@ -232,12 +284,19 @@
             border-radius: 50%;
             background: #333;
             border: 1px solid #666;
+            transition: all 0.3s ease;
         }
 
         .warning-dot.active {
             background: #e94560;
             border-color: #e94560;
             box-shadow: 0 0 8px rgba(233, 69, 96, 0.6);
+            animation: warningPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
         }
 
         .player-cards {
@@ -276,6 +335,7 @@
             border-radius: 12px;
             padding: 25px;
             text-align: center;
+            backdrop-filter: blur(10px);
         }
 
         .action-message {
@@ -317,6 +377,7 @@
         .blame-target:hover {
             background: rgba(233, 69, 96, 0.4);
             transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
         }
 
         /* 游戏结束 */
@@ -330,11 +391,29 @@
             color: #e94560;
             margin-bottom: 30px;
             text-shadow: 0 0 30px rgba(233, 69, 96, 0.6);
+            animation: winnerPulse 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes winnerPulse {
+            from { 
+                transform: scale(1);
+                text-shadow: 0 0 30px rgba(233, 69, 96, 0.6);
+            }
+            to { 
+                transform: scale(1.05);
+                text-shadow: 0 0 50px rgba(233, 69, 96, 0.9);
+            }
         }
 
         .trophy {
             font-size: 5rem;
             margin-bottom: 30px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
         }
 
         /* 出牌展示区 */
@@ -343,6 +422,7 @@
             border-radius: 12px;
             padding: 20px;
             margin-bottom: 20px;
+            backdrop-filter: blur(10px);
         }
 
         .played-cards-title {
@@ -360,6 +440,12 @@
 
         .played-card-item {
             text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .played-card-item .player-name {
@@ -383,7 +469,7 @@
         <!-- 开始界面 -->
         <div id="startScreen" class="game-screen start-screen active">
             <div class="header">
-                <h1>🃏 绩效大逃杀</h1>
+                <h1>🎯 甩锅大作战</h1>
             </div>
             <h2>准备好了吗？</h2>
             <div class="player-count">
@@ -401,7 +487,7 @@
         <!-- 游戏界面 -->
         <div id="gameScreen" class="game-screen">
             <div class="header">
-                <h1>🃏 绩效大逃杀</h1>
+                <h1>🎯 甩锅大作战</h1>
             </div>
 
             <div class="game-info">
@@ -431,7 +517,7 @@
         <!-- 结束界面 -->
         <div id="endScreen" class="game-screen end-screen">
             <div class="header">
-                <h1>🃏 绩效大逃杀</h1>
+                <h1>🎯 甩锅大作战</h1>
             </div>
             <div class="trophy">🏆</div>
             <div id="winnerAnnounce" class="winner-announce"></div>
@@ -904,12 +990,20 @@
             
             for (const player of gameState.players) {
                 const panel = document.createElement('div');
-                panel.className = `player-panel ${player.isHuman ? 'current' : ''} ${player.isOut ? 'out' : ''}`;
+                let panelClass = 'player-panel';
+                if (player === gameState.blameVictim) panelClass += ' current';
+                if (player.isOut) panelClass += ' out';
+                
+                panel.className = panelClass;
+                
+                let warningsHtml = '';
+                for (let i = 0; i < 2; i++) {
+                    const activeClass = i < player.warnings ? 'active' : '';
+                    warningsHtml += `<div class="warning-dot ${activeClass}"></div>`;
+                }
                 
                 let cardsHtml = '';
-                if (player.isOut) {
-                    cardsHtml = '<div style="color: #e94560; font-weight: bold;">已淘汰</div>';
-                } else if (player.isHuman) {
+                if (player.isHuman) {
                     for (let i = 0; i < player.handCards.length; i++) {
                         const card = player.handCards[i];
                         const selectedClass = gameState.selectedCard === i ? 'selected' : '';
@@ -922,19 +1016,17 @@
                     }
                 } else {
                     for (let i = 0; i < player.handCards.length; i++) {
-                        cardsHtml += `<div class="card card-black card-back"></div>`;
+                        cardsHtml += `<div class="card card-small card-back"></div>`;
                     }
                 }
                 
-                let warningsHtml = '';
-                for (let i = 0; i < 2; i++) {
-                    const activeClass = i < player.warnings ? 'active' : '';
-                    warningsHtml += `<div class="warning-dot ${activeClass}"></div>`;
+                if (player.isOut) {
+                    cardsHtml = '<div style="color: #e94560; font-weight: bold; text-align: center; width: 100%;">已淘汰</div>';
                 }
                 
                 panel.innerHTML = `
                     <div class="player-header">
-                        <div class="player-name">${player.name}${player.isHuman ? ' (你)' : ''}</div>
+                        <div class="player-name">${player.name}</div>
                         <div class="player-status">
                             <div class="warnings">${warningsHtml}</div>
                         </div>
@@ -948,3 +1040,4 @@
     </script>
 </body>
 </html>
+                container
